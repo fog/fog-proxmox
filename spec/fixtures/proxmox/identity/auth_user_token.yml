@@ -41,7 +41,7 @@ http_interactions:
   recorded_at: Wed, 25 Nov 2020 13:31:12 GMT
 - request:
     method: get
-    uri: https://192.168.56.101:8006/api2/json/access/users/root@pam/token/root1
+    uri: https://192.168.56.101:8006/api2/json/version
     body:
       encoding: UTF-8
       string: ''
