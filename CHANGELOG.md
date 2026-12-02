@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/fog/fog-proxmox/compare/v1.1.0...v1.1.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* Fixes NilClass error if nic values are not available ([91ff21c](https://github.com/fog/fog-proxmox/commit/91ff21cf4f27bf4f585bbef1b9297569104f694f))
+* Fixes User-token authentication ([#168](https://github.com/fog/fog-proxmox/issues/168)) ([6ee4fe1](https://github.com/fog/fog-proxmox/commit/6ee4fe1a37a8774c2aff89895b2292a0d2729759)), closes [#167](https://github.com/fog/fog-proxmox/issues/167)
+
 ## [1.1.0](https://github.com/fog/fog-proxmox/compare/v1.0.0...v1.1.0) (2026-10-21)
 
 
