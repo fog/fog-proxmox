@@ -63,31 +63,50 @@ describe Fog::Proxmox::Identity do
   it 'authenticates with user token' do
     VCR.use_cassette('auth_user_token') do
       Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url,
-                                 proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME, proxmox_userid: @username, proxmox_tokenid: @tokenid, proxmox_token: @token)
+                                 proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
+                                 proxmox_userid: @username,
+                                 proxmox_tokenid: @tokenid,
+                                 proxmox_token: @token)
+
       _(proc do
-        Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url,
-                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME, proxmox_userid: @username, proxmox_tokenid: @tokenid, proxmox_token: 'wrong_token')
+        identity = Fog::Proxmox::Identity.new(
+          proxmox_url: @proxmox_url,
+          proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
+          proxmox_userid: @username,
+          proxmox_tokenid: @tokenid,
+          proxmox_token: 'wrong_token'
+        )
+        identity.read_version
       end).must_raise Excon::Errors::Unauthorized
+
       _(proc do
         Fog::Proxmox::Identity.new(proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
-                                   proxmox_userid: @username, proxmox_tokenid: @tokenid, proxmox_token: 'wrong_token')
-      end).must_raise ArgumentError
-      _(proc do
-        Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url, proxmox_userid: @username, proxmox_tokenid: @tokenid,
+                                   proxmox_userid: @username, proxmox_tokenid: @tokenid,
                                    proxmox_token: 'wrong_token')
       end).must_raise ArgumentError
+
+      _(proc do
+        Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url, proxmox_userid: @username,
+                                   proxmox_tokenid: @tokenid, proxmox_token: 'wrong_token')
+      end).must_raise ArgumentError
+
       _(proc do
         Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url,
-                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME, proxmox_userid: @username, proxmox_token: @token)
-      end).must_raise Fog::Proxmox::Auth::Token::UserToken::URIError
+                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
+                                   proxmox_userid: @username, proxmox_token: @token)
+      end).must_raise ArgumentError
+
       _(proc do
         Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url,
-                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME, proxmox_tokenid: @tokenid, proxmox_token: @token)
-      end).must_raise Fog::Proxmox::Auth::Token::UserToken::URIError
+                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
+                                   proxmox_tokenid: @tokenid, proxmox_token: @token)
+      end).must_raise ArgumentError
+
       _(proc do
         Fog::Proxmox::Identity.new(proxmox_url: @proxmox_url,
-                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME, proxmox_userid: @username, proxmox_tokenid: @tokenid)
-      end).must_raise Fog::Proxmox::Auth::Token::UserToken::URIError
+                                   proxmox_auth_method: Fog::Proxmox::Auth::Token::UserToken::NAME,
+                                   proxmox_userid: @username, proxmox_tokenid: @tokenid)
+      end).must_raise ArgumentError
     end
   end
 

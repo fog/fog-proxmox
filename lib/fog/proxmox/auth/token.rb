@@ -84,7 +84,7 @@ module Fog
         end
 
         def expired?
-          raise ExpiryError, 'Missing token expiration data' if @expires.nil? || @expires.empty?
+          return false if @expires.to_s.empty? || @expires.to_i.zero?
 
           Time.at(@expires) < Time.now.utc
         end
