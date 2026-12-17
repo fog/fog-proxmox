@@ -76,28 +76,25 @@ module Fog
         name_value&.first
       end
 
+      # A bind mount point references an absolute host directory as its
+      # volume (e.g. mp0: /host/dir,mp=/container/dir) instead of a storage
+      # volume, so it has neither a storage nor a size.
+      def self.bind_mount?(volid)
+        volid.to_s.start_with?('/')
+      end
+
       # Convert API Proxmox volume/disk parameter string into volume/disk attributes hash value
       def self.extract_storage_volid_size(disk_value)
         # volid definition: <VOLUME_ID>:=<STORAGE_ID>:<storage type dependent volume name>
-        values_a = disk_value.scan(%r{^(([\w-]+):{0,1}([\w/.-]+))})
-        no_cdrom = !disk_value.match(CDROM_REGEXP)
-        creation = disk_value.split(',')[0].match(/^(([\w-]+):{1}(\d+))$/)
-        values = values_a.first if values_a
-        if no_cdrom
-          storage = values[1]
-          if creation
-            volid = nil
-            size = values[2].to_i
-          else
-            volid = values[0]
-            size = extract_size(disk_value)
-          end
-        else
-          volid = values[0]
-          storage = values[1] unless %w[none cdrom].include? volid
-          size = nil
-        end
-        [storage, volid, size]
+        volume = disk_value.split(',', 2).first
+        return [nil, volume, nil] if bind_mount?(volume)
+
+        values = disk_value.match(%r{^(([\w-]+):{0,1}([\w/.-]+))})
+        return [nil, nil, nil] unless values
+        return [%w[none cdrom].include?(values[0]) ? nil : values[2], values[0], nil] if cdrom?(disk_value)
+        return [values[2], nil, values[3].to_i] if volume.match?(/\A[\w-]+:\d+\z/)
+
+        [values[2], values[0], extract_size(disk_value)]
       end
 
       def self.to_bytes(size)
